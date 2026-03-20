@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AscendXP — Sistema Insano de Evolução</title>
+  <style>
+    :root{
+      --bg:#08111f;
+      --bg2:#0d1730;
+      --card:#101d38;
+      --card2:#142448;
+      --soft:#1a2d57;
+      --line:rgba(255,255,255,.08);
+      --text:#eaf2ff;
+      --muted:#9eb0d1;
+      --accent:#60a5fa;
+      --accent2:#22d3ee;
+      --good:#34d399;
+      --warn:#fbbf24;
+      --bad:#fb7185;
+      --gold:#facc15;
+      --purple:#a78bfa;
+      --shadow:0 20px 50px rgba(0,0,0,.35);
+      --radius:20px;
+      --navh:82px;
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;padding:0;background:linear-gradient(180deg,var(--bg),#060d1b 55%,#040913);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+    body{min-height:100vh}
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer;border:0}
+    .app{max-width:520px;margin:0 auto;min-height:100vh;position:relative;background:radial-gradient(circle at top right, rgba(96,165,250,.12), transparent 35%), radial-gradient(circle at top left, rgba(34,211,238,.08), transparent 35%)}
+    .screen{display:none;min-height:100vh;padding:18px 16px calc(var(--navh) + 22px);animation:enter .25s ease}
+    .screen.active{display:block}
+    @keyframes enter{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;position:sticky;top:0;padding:12px 0 8px;background:linear-gradient(180deg, rgba(8,17,31,.97), rgba(8,17,31,.85), transparent);backdrop-filter:blur(7px);z-index:20}
+    .brand h1{margin:0;font-size:1.2rem;letter-spacing:.3px}
+    .brand p{margin:2px 0 0;color:var(--muted);font-size:.83rem}
+    .icon-btn,.chip-btn,.primary,.secondary,.danger,.mini-btn,.tab-btn,.shop-btn,.reward-btn{border-radius:14px;padding:12px 14px;background:var(--card2);color:var(--text);box-shadow:var(--shadow);border:1px solid var(--line)}
+    .icon-btn{width:46px;height:46px;display:grid;place-items:center;font-size:1.1rem;padding:0}
+    .hero{background:linear-gradient(145deg, rgba(96,165,250,.24), rgba(34,211,238,.12));border:1px solid rgba(255,255,255,.09);border-radius:26px;padding:18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+    .hero::after{content:"";position:absolute;right:-30px;top:-30px;width:140px;height:140px;background:radial-gradient(circle, rgba(250,204,21,.24), transparent 70%)}
+    .row{display:flex;gap:12px;align-items:center}
+    .between{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .avatar{width:58px;height:58px;border-radius:18px;background:linear-gradient(135deg,var(--accent),var(--purple));display:grid;place-items:center;font-weight:800;font-size:1.2rem;color:#fff;box-shadow:var(--shadow)}
+    .hero h2{margin:0 0 4px;font-size:1.2rem}
+    .muted{color:var(--muted)}
+    .small{font-size:.84rem}
+    .xp-wrap{margin-top:16px}
+    .xp-meta{display:flex;justify-content:space-between;font-size:.86rem;margin-bottom:8px;color:var(--muted)}
+    .bar{height:14px;background:rgba(255,255,255,.07);border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+    .bar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2),var(--good));border-radius:inherit;transition:width .35s ease}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+    .stat{background:rgba(9,17,34,.4);border:1px solid var(--line);border-radius:18px;padding:12px;text-align:center}
+    .stat b{display:block;font-size:1.08rem}
+    .section{margin-top:16px}
+    .title{display:flex;justify-content:space-between;align-items:end;gap:10px;margin-bottom:10px}
+    .title h3{margin:0;font-size:1rem}
+    .grid{display:grid;gap:12px}
+    .grid.two{grid-template-columns:repeat(2,1fr)}
+    .card{background:linear-gradient(180deg,var(--card),rgba(11,21,43,.95));border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:var(--shadow)}
+    .pill{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:7px 10px;font-size:.76rem;color:var(--muted)}
+    .quick-action{padding:14px;border-radius:20px;background:linear-gradient(135deg,rgba(96,165,250,.18),rgba(34,211,238,.08));border:1px solid var(--line);min-height:112px;display:flex;flex-direction:column;justify-content:space-between}
+    .quick-action h4,.card h4{margin:0 0 6px}
+    .qa-icon{font-size:1.5rem}
+    .task-form,.form-grid{display:grid;gap:10px}
+    input,select,textarea{width:100%;padding:13px 14px;background:#0b1530;border:1px solid var(--line);border-radius:16px;color:var(--text);outline:none}
+    textarea{min-height:120px;resize:vertical}
+    input:focus,select:focus,textarea:focus{border-color:rgba(96,165,250,.55);box-shadow:0 0 0 3px rgba(96,165,250,.12)}
+    .primary{background:linear-gradient(135deg,var(--accent),#2dd4bf);color:#04111f;font-weight:800}
+    .secondary{background:#0c1632}
+    .danger{background:rgba(251,113,133,.12);color:#ffd7de;border-color:rgba(251,113,133,.25)}
+    .seg{display:flex;gap:8px;background:#0a142a;padding:6px;border-radius:18px;border:1px solid var(--line)}
+    .seg button{flex:1;background:transparent;color:var(--muted);padding:10px;border-radius:12px;font-weight:700}
+    .seg button.active{background:linear-gradient(135deg, rgba(96,165,250,.22), rgba(34,211,238,.1));color:var(--text);border:1px solid rgba(255,255,255,.06)}
+    .task-list,.note-list,.reward-list,.achievement-list,.challenge-list,.history-list{display:grid;gap:10px}
+    .task{padding:12px;border-radius:18px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+    .task-top{display:flex;justify-content:space-between;gap:10px;align-items:start}
+    .task h4{margin:0 0 5px;font-size:.98rem}
+    .task-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+    .task-actions{display:flex;gap:8px;margin-top:12px}
+    .mini-btn{padding:10px 12px;background:#0c1834;box-shadow:none}
+    .mini-btn.good{background:rgba(52,211,153,.12);color:#b8ffdf;border:1px solid rgba(52,211,153,.2)}
+    .mini-btn.warn{background:rgba(251,191,36,.12);color:#ffe8a4;border:1px solid rgba(251,191,36,.2)}
+    .tabs{display:flex;gap:8px;overflow:auto;padding-bottom:2px}
+    .tab-btn{padding:10px 12px;background:#0b1530;color:var(--muted);white-space:nowrap;box-shadow:none}
+    .tab-btn.active{color:var(--text);border-color:rgba(96,165,250,.45);background:linear-gradient(135deg, rgba(96,165,250,.18), rgba(34,211,238,.08))}
+    .hidden{display:none!important}
+    .chart{height:220px;background:linear-gradient(180deg,rgba(96,165,250,.08),rgba(255,255,255,.02));border-radius:18px;border:1px solid var(--line);padding:12px;display:flex;align-items:end;gap:8px}
+    .chart .col{flex:1;border-radius:12px 12px 6px 6px;background:linear-gradient(180deg,var(--accent),var(--accent2));position:relative;min-height:14px;transition:.25s}
+    .chart .col span{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:.72rem;color:var(--muted)}
+    .chart .col b{position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);font-size:.72rem;color:var(--muted);font-weight:600}
+    .analytics-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    .analytic-box{padding:14px;border-radius:18px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+    .analytic-box b{font-size:1.2rem}
+    .screen-title{margin:0 0 2px;font-size:1.15rem}
+    .math-box,.memory-box,.sudoku-box,.focus-box,.reaction-box{display:grid;gap:12px}
+    .math-q{font-size:1.4rem;font-weight:800;text-align:center;padding:18px;border-radius:20px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+    .answers{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    .answer-btn{padding:16px;border-radius:18px;background:#0b1530;color:var(--text);border:1px solid var(--line);font-weight:800}
+    .answer-btn.correct{background:rgba(52,211,153,.14);border-color:rgba(52,211,153,.28)}
+    .answer-btn.wrong{background:rgba(251,113,133,.12);border-color:rgba(251,113,133,.24)}
+    .memory-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+    .mem-card{aspect-ratio:1;border-radius:16px;background:linear-gradient(135deg,#12224a,#0b1530);border:1px solid var(--line);display:grid;place-items:center;font-size:1.8rem;font-weight:800;transition:.2s;transform-style:preserve-3d}
+    .mem-card.revealed,.mem-card.matched{background:linear-gradient(135deg,rgba(96,165,250,.28),rgba(167,139,250,.18))}
+    .sudoku-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+    .sudoku-cell{aspect-ratio:1;border-radius:14px;text-align:center;font-weight:800;font-size:1.2rem;padding:0;background:#0b1530;border:1px solid var(--line)}
+    .sudoku-cell.fixed{background:rgba(255,255,255,.08);color:#fff}
+    .focus-circle{width:210px;height:210px;border-radius:50%;margin:8px auto;background:conic-gradient(var(--good) 0deg, rgba(255,255,255,.08) 0deg);display:grid;place-items:center;position:relative}
+    .focus-circle::after{content:"";position:absolute;inset:15px;background:#0a1428;border-radius:50%;border:1px solid var(--line)}
+    .focus-inner{position:relative;z-index:2;text-align:center}
+    .focus-time{font-size:2rem;font-weight:900}
+    .memory-stats,.mini-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .boss{background:linear-gradient(140deg, rgba(250,204,21,.18), rgba(167,139,250,.16));border:1px solid rgba(250,204,21,.22)}
+    .challenge{padding:12px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+    .reward{padding:12px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+    .reward .shop-btn{width:100%;margin-top:10px;background:linear-gradient(135deg,rgba(250,204,21,.2),rgba(251,191,36,.08));box-shadow:none}
+    .nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(520px,100%);padding:10px 12px calc(env(safe-area-inset-bottom,0) + 10px);background:linear-gradient(180deg,rgba(5,10,20,0),rgba(5,10,20,.92) 35%,rgba(5,10,20,.98));backdrop-filter:blur(12px);z-index:40}
+    .nav-inner{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:8px;border:1px solid var(--line);border-radius:24px;background:rgba(10,17,32,.88);box-shadow:var(--shadow)}
+    .nav-btn{padding:10px 6px;border-radius:16px;background:transparent;color:var(--muted);display:grid;justify-items:center;gap:4px;font-size:.72rem}
+    .nav-btn .ico{font-size:1.22rem}
+    .nav-btn.active{color:var(--text);background:linear-gradient(135deg,rgba(96,165,250,.18),rgba(34,211,238,.08));border:1px solid rgba(255,255,255,.06)}
+    .floating-xp{position:fixed;right:16px;bottom:calc(var(--navh) + 24px);z-index:45;display:grid;gap:10px}
+    .fab{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04111f;font-size:1.4rem;font-weight:900;box-shadow:var(--shadow)}
+    .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--navh) + 90px);background:#0a1730;border:1px solid rgba(96,165,250,.25);color:#eaf2ff;padding:12px 14px;border-radius:14px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:88vw;text-align:center}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(-6px)}
+    .modal{position:fixed;inset:0;background:rgba(2,8,18,.66);display:none;align-items:end;justify-content:center;z-index:80;padding:12px}
+    .modal.open{display:flex}
+    .sheet{width:min(520px,100%);max-height:92vh;overflow:auto;background:linear-gradient(180deg,#101d38,#091226);border:1px solid var(--line);border-radius:24px;padding:16px;box-shadow:var(--shadow);animation:sheetIn .25s ease}
+    @keyframes sheetIn{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+    .checkline{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+    .switch{position:relative;width:54px;height:30px;background:#132344;border-radius:999px;border:1px solid var(--line)}
+    .switch i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+    .switch.on{background:rgba(52,211,153,.2)}
+    .switch.on i{left:27px;background:#d9ffef}
+    .empty{padding:18px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:18px}
+    .tag{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;font-size:.75rem;font-weight:700}
+    .tag.real{background:rgba(52,211,153,.12);color:#befde1}
+    .tag.app{background:rgba(96,165,250,.12);color:#cfe3ff}
+    .tag.daily{background:rgba(250,204,21,.12);color:#ffe99c}
+    .tag.weekly{background:rgba(167,139,250,.12);color:#e4d8ff}
+    .tag.challenge{background:rgba(251,113,133,.12);color:#ffd2db}
+    .list-inline{display:flex;gap:8px;flex-wrap:wrap}
+    .divider{height:1px;background:var(--line);margin:14px 0}
+    @media (min-width:480px){
+      .answers{grid-template-columns:repeat(4,1fr)}
+      .quick-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <section class="screen active" data-screen="home">
+      <div class="topbar">
+        <div class="brand">
+          <h1>AscendXP</h1>
+          <p>Sistema de evolução pessoal e mental</p>
+        </div>
+        <button class="icon-btn" onclick="openSettings()">⚙️</button>
+      </div>
+
+      <div class="hero">
+        <div class="row">
+          <div class="avatar" id="avatar">B</div>
+          <div>
+            <h2 id="heroName">Bruno</h2>
+            <div class="muted small" id="heroObjective">Missão: vencer a si mesmo todos os dias</div>
+            <div class="list-inline" style="margin-top:8px">
+              <span class="pill">🔥 <span id="streakPill">0 dias</span></span>
+              <span class="pill">🏆 <span id="rankPill">Iniciante</span></span>
+            </div>
+          </div>
+        </div>
+        <div class="xp-wrap">
+          <div class="xp-meta">
+            <span>Nível <b id="levelLabel">1</b></span>
+            <span><b id="xpLabel">0</b>/<span id="xpNeedLabel">100</span> XP</span>
+          </div>
+          <div class="bar"><i id="xpBar"></i></div>
+        </div>
+        <div class="stats">
+          <div class="stat"><b id="realDoneStat">0</b><span class="small muted">Real</span></div>
+          <div class="stat"><b id="appDoneStat">0</b><span class="small muted">No app</span></div>
+          <div class="stat"><b id="coinsStat">0</b><span class="small muted">Coins</span></div>
+          <div class="stat"><b id="bossStat">0</b><span class="small muted">Bosses</span></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="title"><h3>Atalhos de progresso</h3><span class="muted small">Troca de tela real</span></div>
+        <div class="quick-grid">
+          <button class="quick-action" onclick="goScreen('tasks')">
+            <div class="qa-icon">🧩</div>
+            <div><h4>Missões</h4><div class="small muted">Tasks reais + tasks do app</div></div>
+          </button>
+          <button class="quick-action" onclick="goScreen('training')">
+            <div class="qa-icon">🧠</div>
+            <div><h4>Treinos mentais</h4><div class="small muted">Matemática, memória, sudoku, foco</div></div>
+          </button>
+          <button class="quick-action" onclick="goScreen('analytics')">
+            <div class="qa-icon">📊</div>
+            <div><h4>Análises</h4><div class="small muted">XP, streak, histórico, consistência</div></div>
+          </button>
+          <button class="quick-action" onclick="goScreen('journal')">
+            <div class="qa-icon">📓</div>
+            <div><h4>Diário de evolução</h4><div class="small muted">Anote o que melhorou e o que falhou</div></div>
+          </button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="title"><h3>Boss do dia</h3><span class="small muted">Missão pesada</span></div>
+        <div class="card boss" id="dailyBossCard"></div>
+      </div>
+
+      <div class="section">
+        <div class="title"><h3>Desafios rápidos</h3><span class="small muted">Complete e farme XP</span></div>
+        <div class="challenge-list" id="homeChallenges"></div>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="tasks">
+      <div class="topbar">
+        <div>
+          <h2 class="screen-title">Missões</h2>
+          <div class="small muted">Vida real e atividades dentro do app</div>
+        </div>
+        <button class="icon-btn" onclick="openTaskModal()">＋</button>
+      </div>
+
+      <div class="seg" id="taskSeg">
+        <button class="active" data-tasktab="all">Tudo</button>
+        <button data-tasktab="real">Vida real</button>
+        <button data-tasktab="app">No app</button>
+      </div>
+
+      <div class="section">
+        <div class="tabs" id="taskFilterTabs">
+          <button class="tab-btn active" data-filter="pending">Pendentes</button>
+          <button class="tab-btn" data-filter="done">Concluídas</button>
+          <button class="tab-btn" data-filter="daily">Diárias</button>
+          <button class="tab-btn" data-filter="weekly">Semanais</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="task-list" id="taskList"></div>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="training">
+      <div class="topbar">
+        <div>
+          <h2 class="screen-title">Treinos mentais</h2>
+          <div class="small muted">Suba de nível treinando no próprio celular</div>
+        </div>
+        <button class="icon-btn" onclick="generateDailyChallenges(true)">⟳</button>
+      </div>
+      <div class="tabs" id="trainingTabs">
+        <button class="tab-btn active" data-train="math">Matemática</button>
+        <button class="tab-btn" data-train="memory">Memória</button>
+        <button class="tab-btn" data-train="sudoku">Sudoku 4x4</button>
+        <button class="tab-btn" data-train="focus">Foco</button>
+        <button class="tab-btn" data-train="reaction">Reflexo</button>
+      </div>
+
+      <div class="section" id="train_math">
+        <div class="card math-box">
+          <div class="between"><h4>Treino de matemática</h4><span class="pill">+12 XP por acerto</span></div>
+          <div class="math-q" id="mathQuestion">2 + 2 = ?</div>
+          <div class="answers" id="mathAnswers"></div>
+          <div class="memory-stats">
+            <div class="analytic-box"><div class="small muted">Acertos</div><b id="mathRight">0</b></div>
+            <div class="analytic-box"><div class="small muted">Erros</div><b id="mathWrong">0</b></div>
+            <div class="analytic-box"><div class="small muted">Sequência</div><b id="mathCombo">0</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section hidden" id="train_memory">
+        <div class="card memory-box">
+          <div class="between"><h4>Jogo da memória</h4><span class="pill">+40 XP ao vencer</span></div>
+          <div class="memory-grid" id="memoryGrid"></div>
+          <div class="memory-stats">
+            <div class="analytic-box"><div class="small muted">Jogadas</div><b id="memMoves">0</b></div>
+            <div class="analytic-box"><div class="small muted">Pares</div><b id="memPairs">0</b></div>
+            <div class="analytic-box"><div class="small muted">Melhor</div><b id="memBest">—</b></div>
+          </div>
+          <button class="primary" onclick="initMemoryGame()">Novo jogo</button>
+        </div>
+      </div>
+
+      <div class="section hidden" id="train_sudoku">
+        <div class="card sudoku-box">
+          <div class="between"><h4>Sudoku 4x4</h4><span class="pill">+55 XP ao resolver</span></div>
+          <div class="sudoku-grid" id="sudokuGrid"></div>
+          <div class="mini-stats">
+            <div class="analytic-box"><div class="small muted">Erros</div><b id="sudokuMistakes">0</b></div>
+            <div class="analytic-box"><div class="small muted">Concluídos</div><b id="sudokuSolved">0</b></div>
+            <div class="analytic-box"><div class="small muted">Dica</div><b>1-4</b></div>
+          </div>
+          <div class="row">
+            <button class="secondary" style="flex:1" onclick="initSudoku()">Novo</button>
+            <button class="primary" style="flex:1" onclick="checkSudoku()">Verificar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section hidden" id="train_focus">
+        <div class="card focus-box">
+          <div class="between"><h4>Modo foco</h4><span class="pill">+30 XP por sessão</span></div>
+          <div class="focus-circle" id="focusCircle"><div class="focus-inner"><div class="focus-time" id="focusTime">10:00</div><div class="small muted">Sessão</div></div></div>
+          <div class="row">
+            <button class="secondary" style="flex:1" onclick="adjustFocus(-60)">-1 min</button>
+            <button class="secondary" style="flex:1" onclick="adjustFocus(60)">+1 min</button>
+          </div>
+          <div class="row">
+            <button class="primary" style="flex:1" onclick="toggleFocus()" id="focusBtn">Iniciar foco</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section hidden" id="train_reaction">
+        <div class="card reaction-box">
+          <div class="between"><h4>Teste de reflexo</h4><span class="pill">+18 XP por tentativa boa</span></div>
+          <div id="reactionArea" style="height:260px;border-radius:20px;border:1px solid var(--line);display:grid;place-items:center;background:linear-gradient(180deg,#0b1530,#132247);font-weight:800;text-align:center;padding:16px" onclick="handleReactionClick()">Toque em iniciar</div>
+          <div class="mini-stats">
+            <div class="analytic-box"><div class="small muted">Melhor tempo</div><b id="reactionBest">—</b></div>
+            <div class="analytic-box"><div class="small muted">Último</div><b id="reactionLast">—</b></div>
+            <div class="analytic-box"><div class="small muted">Vitórias</div><b id="reactionWins">0</b></div>
+          </div>
+          <button class="primary" onclick="startReactionGame()">Iniciar teste</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="analytics">
+      <div class="topbar">
+        <div>
+          <h2 class="screen-title">Análises</h2>
+          <div class="small muted">Seu desempenho real em números</div>
+        </div>
+        <button class="icon-btn" onclick="renderAll()">↻</button>
+      </div>
+      <div class="analytics-grid">
+        <div class="analytic-box"><div class="small muted">XP total</div><b id="anTotalXp">0</b></div>
+        <div class="analytic-box"><div class="small muted">Nível atual</div><b id="anLevel">1</b></div>
+        <div class="analytic-box"><div class="small muted">Coins</div><b id="anCoins">0</b></div>
+        <div class="analytic-box"><div class="small muted">Streak</div><b id="anStreak">0</b></div>
+      </div>
+
+      <div class="section">
+        <div class="title"><h3>XP dos últimos 7 dias</h3><span class="small muted">Constância</span></div>
+        <div class="chart" id="xpChart"></div>
+      </div>
+
+      <div class="section">
+        <div class="title"><h3>Distribuição</h3><span class="small muted">Onde você está evoluindo</span></div>
+        <div class="analytics-grid">
+          <div class="analytic-box"><div class="small muted">Tasks reais feitas</div><b id="anRealDone">0</b></div>
+          <div class="analytic-box"><div class="small muted">Tasks do app feitas</div><b id="anAppDone">0</b></div>
+          <div class="analytic-box"><div class="small muted">Mini games vencidos</div><b id="anGamesWon">0</b></div>
+          <div class="analytic-box"><div class="small muted">Bosses derrotados</div><b id="anBosses">0</b></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="title"><h3>Histórico recente</h3><span class="small muted">Últimos ganhos</span></div>
+        <div class="history-list" id="historyList"></div>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="journal">
+      <div class="topbar">
+        <div>
+          <h2 class="screen-title">Diário e recompensas</h2>
+          <div class="small muted">Registre evolução e compre recompensas</div>
+        </div>
+        <button class="icon-btn" onclick="openRewardModal()">🎁</button>
+      </div>
+      <div class="tabs" id="journalTabs">
+        <button class="tab-btn active" data-journal="notes">Notas</button>
+        <button class="tab-btn" data-journal="shop">Loja</button>
+        <button class="tab-btn" data-journal="achievements">Conquistas</button>
+      </div>
+
+      <div class="section" id="journal_notes">
+        <div class="card">
+          <div class="task-form">
+            <input id="noteTitle" placeholder="Título da nota / lição do dia" />
+            <textarea id="noteBody" placeholder="O que melhorou hoje? O que falhou? O que fazer amanhã?"></textarea>
+            <button class="primary" onclick="saveNote()">Salvar nota</button>
+          </div>
+        </div>
+        <div class="section"><div class="note-list" id="noteList"></div></div>
+      </div>
+
+      <div class="section hidden" id="journal_shop">
+        <div class="reward-list" id="shopList"></div>
+      </div>
+
+      <div class="section hidden" id="journal_achievements">
+        <div class="achievement-list" id="achievementList"></div>
+      </div>
+    </section>
+
+    <div class="nav">
+      <div class="nav-inner">
+        <button class="nav-btn active" data-nav="home"><span class="ico">🏠</span><span>Início</span></button>
+        <button class="nav-btn" data-nav="tasks"><span class="ico">✅</span><span>Missões</span></button>
+        <button class="nav-btn" data-nav="training"><span class="ico">🧠</span><span>Treino</span></button>
+        <button class="nav-btn" data-nav="analytics"><span class="ico">📊</span><span>Análise</span></button>
+        <button class="nav-btn" data-nav="journal"><span class="ico">📓</span><span>Diário</span></button>
+      </div>
+    </div>
+
+    <div class="floating-xp">
+      <button class="fab" onclick="openTaskModal()">＋</button>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <div class="modal" id="taskModal">
+      <div class="sheet">
+        <div class="between"><h3 style="margin:0">Nova missão</h3><button class="icon-btn" onclick="closeModal('taskModal')">✕</button></div>
+        <div class="divider"></div>
+        <div class="task-form">
+          <input id="taskTitle" placeholder="Ex.: Beber 2L de água" />
+          <select id="taskType">
+            <option value="real">Vida real</option>
+            <option value="app">No app</option>
+          </select>
+          <select id="taskFrequency">
+            <option value="daily">Diária</option>
+            <option value="weekly">Semanal</option>
+            <option value="once">Única</option>
+          </select>
+          <select id="taskCategory">
+            <option value="saude">Saúde</option>
+            <option value="estudo">Estudo</option>
+            <option value="trabalho">Trabalho</option>
+            <option value="mente">Mente</option>
+            <option value="habito">Hábito</option>
+          </select>
+          <input id="taskXp" type="number" min="1" max="500" value="20" placeholder="XP" />
+          <input id="taskCoins" type="number" min="0" max="999" value="5" placeholder="Coins" />
+          <textarea id="taskDesc" placeholder="Descrição opcional"></textarea>
+          <button class="primary" onclick="addTask()">Criar missão</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="settingsModal">
+      <div class="sheet">
+        <div class="between"><h3 style="margin:0">Configurações</h3><button class="icon-btn" onclick="closeModal('settingsModal')">✕</button></div>
+        <div class="divider"></div>
+        <div class="task-form">
+          <input id="setName" placeholder="Seu nome" />
+          <input id="setObjective" placeholder="Sua missão principal" />
+          <input id="setAvatar" placeholder="Letra do avatar" maxlength="1" />
+          <input id="setBaseXp" type="number" value="100" min="50" max="500" />
+          <div class="checkline"><div><b>Reset diário automático</b><div class="small muted">Renova tasks diárias e boss diário</div></div><button class="switch on" id="autoResetSwitch" onclick="toggleSwitch(this)"><i></i></button></div>
+          <button class="primary" onclick="saveSettings()">Salvar alterações</button>
+          <button class="danger" onclick="hardReset()">Resetar tudo</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="rewardModal">
+      <div class="sheet">
+        <div class="between"><h3 style="margin:0">Adicionar recompensa</h3><button class="icon-btn" onclick="closeModal('rewardModal')">✕</button></div>
+        <div class="divider"></div>
+        <div class="task-form">
+          <input id="rewardTitle" placeholder="Ex.: 1 hora de jogo sem culpa" />
+          <input id="rewardCost" type="number" value="100" min="1" placeholder="Custo em coins" />
+          <textarea id="rewardDesc" placeholder="Descrição opcional"></textarea>
+          <button class="primary" onclick="addReward()">Salvar recompensa</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const STORAGE_KEY = 'ascendxp_v2';
+const todayKey = () => new Date().toISOString().slice(0,10);
+const uid = () => Math.random().toString(36).slice(2,10);
+const ranks = [
+  'Iniciante','Aprendiz','Disciplinado','Estratégico','Imparável','Elite','Ascendente','Lendário','Monstro','Super Humano'
+];
+
+const defaultState = {
+  profile:{name:'Bruno', objective:'vencer a si mesmo todos os dias', avatar:'B', baseXp:100, autoReset:true},
+  xp:0, level:1, coins:0, streak:0, lastActive:'',
+  stats:{realDone:0, appDone:0, bosses:0, gamesWon:0, totalXpEarned:0, mathRight:0, mathWrong:0, mathCombo:0, memBest:null, memWins:0, sudokuSolved:0, sudokuMistakes:0, reactionBest:null, reactionWins:0},
+  tasks:[
+    {id:uid(), title:'Beber 2L de água', type:'real', frequency:'daily', category:'saude', xp:18, coins:4, desc:'Meta diária de hidratação', done:false, createdAt:todayKey()},
+    {id:uid(), title:'Estudar programação 30 min', type:'real', frequency:'daily', category:'estudo', xp:26, coins:8, desc:'Sessão real de estudo', done:false, createdAt:todayKey()},
+    {id:uid(), title:'Treino de matemática no app', type:'app', frequency:'daily', category:'mente', xp:16, coins:5, desc:'Faça pelo menos 5 contas', done:false, createdAt:todayKey()},
+    {id:uid(), title:'10 flexões', type:'real', frequency:'daily', category:'saude', xp:15, coins:4, desc:'Movimente o corpo', done:false, createdAt:todayKey()},
+    {id:uid(), title:'Jogar memória e vencer 1x', type:'app', frequency:'weekly', category:'mente', xp:30, coins:10, desc:'Treino cognitivo', done:false, createdAt:todayKey()}
+  ],
+  notes:[],
+  rewards:[
+    {id:uid(), title:'1 hora de jogo sem culpa', cost:120, desc:'Recompensa por disciplina'},
+    {id:uid(), title:'Comer algo que gosta', cost:80, desc:'Pequeno prêmio'},
+    {id:uid(), title:'Assistir 1 filme', cost:180, desc:'Relaxamento consciente'}
+  ],
+  achievements:[],
+  history:[],
+  dailyBoss:null,
+  challenges:[],
+  resetDate:''
+};
+
+let state = loadState();
+let currentTaskTab = 'all';
+let currentTaskFilter = 'pending';
+let currentTraining = 'math';
+let currentJournal = 'notes';
+
+let currentMath = null;
+let memoryState = {cards:[], open:[], moves:0, pairs:0, lock:false};
+let sudokuState = {solution:[], puzzle:[], mistakes:0};
+let focusState = {seconds:600, total:600, running:false, timer:null};
+let reactionState = {status:'idle', startAt:0, timeout:null};
+
+function loadState(){
+  try{
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if(saved) return {...structuredClone(defaultState), ...JSON.parse(saved)};
+  }catch(e){}
+  return structuredClone(defaultState);
+}
+function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+function structuredClone(obj){ return JSON.parse(JSON.stringify(obj)); }
+function xpForLevel(level){ return Math.round((state.profile.baseXp || 100) * Math.pow(1.18, level-1)); }
+function showToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(showToast._t); showToast._t=setTimeout(()=>t.classList.remove('show'),2200); }
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function openTaskModal(){ openModal('taskModal'); }
+function openSettings(){
+  document.getElementById('setName').value = state.profile.name;
+  document.getElementById('setObjective').value = state.profile.objective;
+  document.getElementById('setAvatar').value = state.profile.avatar;
+  document.getElementById('setBaseXp').value = state.profile.baseXp;
+  const sw = document.getElementById('autoResetSwitch');
+  sw.classList.toggle('on', !!state.profile.autoReset);
+  openModal('settingsModal');
+}
+function openRewardModal(){ openModal('rewardModal'); }
+function toggleSwitch(el){ el.classList.toggle('on'); }
+
+function goScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active', s.dataset.screen===name));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.nav===name));
+  if(name==='analytics') renderAnalytics();
+  if(name==='training') renderTraining();
+}
+
+document.querySelectorAll('.nav-btn').forEach(btn=>btn.onclick=()=>goScreen(btn.dataset.nav));
+
+function ensureDailyReset(){
+  const today = todayKey();
+  if(state.resetDate === today) return;
+  const yesterday = new Date(); yesterday.setDate(yesterday.getDate()-1);
+  const y = yesterday.toISOString().slice(0,10);
+  if(state.lastActive && state.lastActive !== y && state.lastActive !== today){ state.streak = 0; }
+  state.tasks = state.tasks.map(t=>{
+    if(t.frequency === 'daily') return {...t, done:false};
+    return t;
+  });
+  generateDailyBoss();
+  generateDailyChallenges();
+  state.resetDate = today;
+  saveState();
+}
+
+function generateDailyBoss(){
+  const bosses = [
+    {title:'Boss: Disciplina Total', desc:'Complete 3 missões reais hoje.', goal:3, progress:0, xp:90, coins:30, kind:'realCount', done:false},
+    {title:'Boss: Mente Afiada', desc:'Acerte 8 contas de matemática hoje.', goal:8, progress:0, xp:85, coins:28, kind:'mathRight', done:false},
+    {title:'Boss: Corpo + Mente', desc:'Complete 2 missões reais e 1 treino no app.', goal:3, progress:0, xp:100, coins:35, kind:'mixed', done:false},
+    {title:'Boss: Foco Brutal', desc:'Finalize 1 sessão de foco hoje.', goal:1, progress:0, xp:70, coins:20, kind:'focus', done:false}
+  ];
+  const day = new Date().getDate();
+  state.dailyBoss = structuredClone(bosses[day % bosses.length]);
+}
+
+function generateDailyChallenges(force=false){
+  if(state.challenges.length && !force && state.resetDate===todayKey()) return;
+  const pool = [
+    {text:'Concluir 1 missão real', kind:'real', goal:1, progress:0, xp:20, coins:6, done:false},
+    {text:'Concluir 1 missão do app', kind:'app', goal:1, progress:0, xp:16, coins:5, done:false},
+    {text:'Acertar 3 contas seguidas', kind:'mathCombo', goal:3, progress:0, xp:25, coins:8, done:false},
+    {text:'Vencer memória 1 vez', kind:'memoryWin', goal:1, progress:0, xp:28, coins:9, done:false},
+    {text:'Completar sessão foco', kind:'focus', goal:1, progress:0, xp:24, coins:7, done:false},
+    {text:'Salvar 1 nota no diário', kind:'note', goal:1, progress:0, xp:12, coins:4, done:false}
+  ];
+  state.challenges = structuredClone(pool).sort(()=>Math.random()-.5).slice(0,3);
+  saveState();
+  renderHome();
+}
+
+function addTask(){
+  const title = taskTitle.value.trim();
+  if(!title) return showToast('Digite o título da missão.');
+  state.tasks.unshift({
+    id:uid(), title, type:taskType.value, frequency:taskFrequency.value, category:taskCategory.value,
+    xp:Math.max(1, Number(taskXp.value)||20), coins:Math.max(0, Number(taskCoins.value)||5),
+    desc:taskDesc.value.trim(), done:false, createdAt:todayKey()
+  });
+  saveState(); renderTasks(); closeModal('taskModal');
+  taskTitle.value=''; taskDesc.value=''; taskXp.value=20; taskCoins.value=5;
+  showToast('Missão criada.');
+}
+
+function deleteTask(id){
+  state.tasks = state.tasks.filter(t=>t.id!==id);
+  saveState(); renderTasks(); showToast('Missão removida.');
+}
+
+function completeTask(id){
+  const t = state.tasks.find(x=>x.id===id);
+  if(!t || t.done) return;
+  t.done = true;
+  award(t.xp, t.coins, `Missão: ${t.title}`);
+  if(t.type==='real') state.stats.realDone++; else state.stats.appDone++;
+  markActiveDay();
+  updateBossAndChallenges(t.type==='real'?'real':'app',1);
+  saveState();
+  renderAll();
+  showToast(`+${t.xp} XP • ${t.coins} coins`);
+}
+
+function undoTask(id){
+  const t = state.tasks.find(x=>x.id===id);
+  if(!t || !t.done) return;
+  t.done = false;
+  saveState(); renderAll(); showToast('Missão reaberta.');
+}
+
+function markActiveDay(){
+  const today = todayKey();
+  if(state.lastActive===today) return;
+  const yesterday = new Date(); yesterday.setDate(yesterday.getDate()-1);
+  const y = yesterday.toISOString().slice(0,10);
+  state.streak = (state.lastActive===y) ? state.streak+1 : 1;
+  state.lastActive = today;
+}
+
+function award(xp, coins, reason){
+  state.xp += xp; state.coins += coins; state.stats.totalXpEarned += xp;
+  state.history.unshift({id:uid(), reason, xp, coins, date:new Date().toLocaleString('pt-BR')});
+  state.history = state.history.slice(0,40);
+  while(state.xp >= xpForLevel(state.level)){
+    state.xp -= xpForLevel(state.level);
+    state.level++;
+    showToast(`Nível ${state.level} alcançado!`);
+    unlockAchievement('level_'+state.level, `Nível ${state.level}`, `Você alcançou o nível ${state.level}.`);
+  }
+  checkAchievements();
+}
+
+function updateBossAndChallenges(kind, amount){
+  const b = state.dailyBoss;
+  if(b && !b.done){
+    if((b.kind==='realCount' && kind==='real') || (b.kind==='mathRight' && kind==='mathRight') || (b.kind==='focus' && kind==='focus') || (b.kind==='memoryWin' && kind==='memoryWin')) b.progress += amount;
+    if(b.kind==='mixed' && (kind==='real' || kind==='app')) b.progress += amount;
+    if(b.progress >= b.goal){
+      b.done = true; state.stats.bosses++; award(b.xp, b.coins, b.title); showToast('Boss derrotado!');
+    }
+  }
+  state.challenges.forEach(c=>{
+    if(c.done) return;
+    if(c.kind===kind || (c.kind==='mathCombo' && kind==='mathCombo') || (c.kind==='note' && kind==='note') || (c.kind==='memoryWin' && kind==='memoryWin') || (c.kind==='focus' && kind==='focus')){
+      c.progress += amount;
+      if(c.progress >= c.goal){ c.done = true; award(c.xp,c.coins,`Desafio: ${c.text}`); }
+    }
+  });
+}
+
+function renderProfile(){
+  heroName.textContent = state.profile.name;
+  heroObjective.textContent = 'Missão: ' + state.profile.objective;
+  avatar.textContent = (state.profile.avatar || state.profile.name?.[0] || 'A').toUpperCase();
+  levelLabel.textContent = state.level;
+  xpLabel.textContent = state.xp;
+  const need = xpForLevel(state.level);
+  xpNeedLabel.textContent = need;
+  xpBar.style.width = Math.min(100, (state.xp/need)*100) + '%';
+  streakPill.textContent = state.streak + ' dias';
+  rankPill.textContent = ranks[Math.min(ranks.length-1, Math.floor((state.level-1)/2))];
+  realDoneStat.textContent = state.stats.realDone;
+  appDoneStat.textContent = state.stats.appDone;
+  coinsStat.textContent = state.coins;
+  bossStat.textContent = state.stats.bosses;
+}
+
+function renderHome(){
+  const boss = state.dailyBoss;
+  dailyBossCard.innerHTML = boss ? `
+    <div class="between"><div><h4>${boss.title}</h4><div class="small muted">${boss.desc}</div></div><span class="pill">+${boss.xp} XP</span></div>
+    <div class="xp-wrap"><div class="xp-meta"><span>Progresso</span><span>${boss.progress}/${boss.goal}</span></div><div class="bar"><i style="width:${Math.min(100,(boss.progress/boss.goal)*100)}%"></i></div></div>
+    <div class="row" style="margin-top:12px"><button class="secondary" style="flex:1" onclick="goScreen('tasks')">Abrir missões</button><button class="primary" style="flex:1" onclick="goScreen('training')">Ir treinar</button></div>
+  ` : '<div class="empty">Sem boss diário.</div>';
+  homeChallenges.innerHTML = state.challenges.length ? state.challenges.map(c=>`
+    <div class="challenge">
+      <div class="between"><b>${c.text}</b><span class="pill">+${c.xp} XP</span></div>
+      <div class="small muted" style="margin:8px 0 10px">${c.done ? 'Concluído' : 'Em progresso'}</div>
+      <div class="bar"><i style="width:${Math.min(100,(c.progress/c.goal)*100)}%"></i></div>
+    </div>
+  `).join('') : '<div class="empty">Sem desafios de hoje.</div>';
+}
+
+function renderTasks(){
+  let tasks = [...state.tasks];
+  if(currentTaskTab !== 'all') tasks = tasks.filter(t=>t.type===currentTaskTab);
+  if(currentTaskFilter === 'pending') tasks = tasks.filter(t=>!t.done);
+  if(currentTaskFilter === 'done') tasks = tasks.filter(t=>t.done);
+  if(currentTaskFilter === 'daily') tasks = tasks.filter(t=>t.frequency==='daily');
+  if(currentTaskFilter === 'weekly') tasks = tasks.filter(t=>t.frequency==='weekly');
+  taskList.innerHTML = tasks.length ? tasks.map(t=>`
+    <div class="task">
+      <div class="task-top">
+        <div>
+          <h4>${escapeHtml(t.title)}</h4>
+          <div class="small muted">${escapeHtml(t.desc || 'Sem descrição')}</div>
+        </div>
+        <span class="tag ${t.type}">${t.type==='real'?'🌍 Vida real':'📱 No app'}</span>
+      </div>
+      <div class="task-meta">
+        <span class="tag ${t.frequency==='daily'?'daily':t.frequency==='weekly'?'weekly':'challenge'}">${t.frequency==='daily'?'Diária':t.frequency==='weekly'?'Semanal':'Única'}</span>
+        <span class="pill">⭐ ${t.xp} XP</span>
+        <span class="pill">🪙 ${t.coins} coins</span>
+        <span class="pill">📂 ${t.category}</span>
+      </div>
+      <div class="task-actions">
+        ${t.done ? `<button class="mini-btn warn" onclick="undoTask('${t.id}')">↺ Reabrir</button>` : `<button class="mini-btn good" onclick="completeTask('${t.id}')">✓ Concluir</button>`}
+        <button class="mini-btn" onclick="deleteTask('${t.id}')">🗑 Excluir</button>
+      </div>
+    </div>
+  `).join('') : '<div class="empty">Nenhuma missão nessa visão.</div>';
+}
+
+function renderAnalytics(){
+  anTotalXp.textContent = state.stats.totalXpEarned;
+  anLevel.textContent = state.level;
+  anCoins.textContent = state.coins;
+  anStreak.textContent = state.streak;
+  anRealDone.textContent = state.stats.realDone;
+  anAppDone.textContent = state.stats.appDone;
+  anGamesWon.textContent = state.stats.gamesWon;
+  anBosses.textContent = state.stats.bosses;
+
+  const days = [...Array(7)].map((_,i)=>{ const d=new Date(); d.setDate(d.getDate()-(6-i)); return d.toISOString().slice(5,10); });
+  const sums = days.map(day=> state.history.filter(h=>day===new Date(h.date.split(',')[0].split('/').reverse().join('-')).toISOString?.slice?.(5,10)).reduce((a,b)=>a+b.xp,0));
+  // safer fallback from stored pt-BR strings unreliable; rebuild from recent history if parse fails
+  const fallback = [...Array(7)].map((_,i)=>0);
+  state.history.forEach(h=>{
+    const datePart = h.date.split(',')[0];
+    const [dd,mm,yyyy] = datePart.split('/');
+    if(!dd||!mm||!yyyy) return;
+    const key = `${mm.padStart(2,'0')}-${dd.padStart(2,'0')}`;
+    const idx = days.indexOf(key);
+    if(idx>=0) fallback[idx]+=h.xp;
+  });
+  const data = fallback;
+  const max = Math.max(20,...data);
+  xpChart.innerHTML = data.map((v,i)=>`<div class="col" style="height:${Math.max(14, (v/max)*180)}px"><span>${v}</span><b>${days[i].slice(0,2)}</b></div>`).join('');
+
+  historyList.innerHTML = state.history.length ? state.history.slice(0,10).map(h=>`
+    <div class="task"><div class="between"><b>${escapeHtml(h.reason)}</b><span class="pill">+${h.xp} XP</span></div><div class="small muted" style="margin-top:6px">${h.date} • ${h.coins} coins</div></div>
+  `).join('') : '<div class="empty">Seu histórico aparecerá aqui.</div>';
+}
+
+function renderJournal(){
+  noteList.innerHTML = state.notes.length ? state.notes.map(n=>`
+    <div class="task"><div class="between"><b>${escapeHtml(n.title)}</b><span class="small muted">${n.date}</span></div><div class="small" style="margin-top:8px;white-space:pre-wrap">${escapeHtml(n.body)}</div></div>
+  `).join('') : '<div class="empty">Ainda não há notas.</div>';
+
+  shopList.innerHTML = state.rewards.length ? state.rewards.map(r=>`
+    <div class="reward"><div class="between"><b>${escapeHtml(r.title)}</b><span class="pill">🪙 ${r.cost}</span></div><div class="small muted" style="margin-top:8px">${escapeHtml(r.desc || 'Sem descrição')}</div><button class="shop-btn" onclick="buyReward('${r.id}')">Comprar recompensa</button></div>
+  `).join('') : '<div class="empty">Sem recompensas.</div>';
+
+  achievementList.innerHTML = state.achievements.length ? state.achievements.map(a=>`
+    <div class="task"><div class="between"><b>🏆 ${escapeHtml(a.title)}</b><span class="small muted">${a.date}</span></div><div class="small muted" style="margin-top:6px">${escapeHtml(a.desc)}</div></div>
+  `).join('') : '<div class="empty">Conquistas desbloqueadas aparecerão aqui.</div>';
+}
+
+function renderTraining(){
+  mathRight.textContent = state.stats.mathRight;
+  mathWrong.textContent = state.stats.mathWrong;
+  mathCombo.textContent = state.stats.mathCombo;
+  memBest.textContent = state.stats.memBest ?? '—';
+  memPairs.textContent = memoryState.pairs;
+  memMoves.textContent = memoryState.moves;
+  sudokuMistakes.textContent = state.stats.sudokuMistakes;
+  sudokuSolved.textContent = state.stats.sudokuSolved;
+  reactionBest.textContent = state.stats.reactionBest ? state.stats.reactionBest+'ms' : '—';
+  reactionLast.textContent = reactionState.last ? reactionState.last+'ms' : '—';
+  reactionWins.textContent = state.stats.reactionWins;
+}
+
+function saveNote(){
+  const title = noteTitle.value.trim();
+  const body = noteBody.value.trim();
+  if(!title || !body) return showToast('Preencha título e conteúdo da nota.');
+  state.notes.unshift({id:uid(), title, body, date:new Date().toLocaleString('pt-BR')});
+  award(10,3,'Nota salva no diário');
+  updateBossAndChallenges('note',1);
+  noteTitle.value=''; noteBody.value=''; saveState(); renderJournal(); renderAll(); showToast('Nota salva.');
+}
+
+function addReward(){
+  const title = rewardTitle.value.trim();
+  const cost = Number(rewardCost.value)||0;
+  if(!title || cost<=0) return showToast('Defina título e custo.');
+  state.rewards.unshift({id:uid(), title, cost, desc:rewardDesc.value.trim()});
+  rewardTitle.value=''; rewardCost.value=100; rewardDesc.value='';
+  saveState(); renderJournal(); closeModal('rewardModal'); showToast('Recompensa criada.');
+}
+
+function buyReward(id){
+  const r = state.rewards.find(x=>x.id===id);
+  if(!r) return;
+  if(state.coins < r.cost) return showToast('Coins insuficientes.');
+  state.coins -= r.cost;
+  state.history.unshift({id:uid(), reason:`Resgatou: ${r.title}`, xp:0, coins:-r.cost, date:new Date().toLocaleString('pt-BR')});
+  saveState(); renderAll(); showToast('Recompensa resgatada.');
+}
+
+function unlockAchievement(id,title,desc){
+  if(state.achievements.some(a=>a.id===id)) return;
+  state.achievements.unshift({id,title,desc,date:new Date().toLocaleDateString('pt-BR')});
+}
+function checkAchievements(){
+  if(state.streak>=3) unlockAchievement('streak3','Sequência 3','Manteve 3 dias seguidos.');
+  if(state.stats.realDone>=10) unlockAchievement('real10','Vida real x10','Concluiu 10 tarefas reais.');
+  if(state.stats.appDone>=10) unlockAchievement('app10','Digital x10','Concluiu 10 tarefas do app.');
+  if(state.stats.mathRight>=25) unlockAchievement('math25','Calculista','Acertou 25 contas.');
+  if(state.stats.memWins>=3) unlockAchievement('mem3','Memória afiada','Venceu memória 3 vezes.');
+  if(state.stats.sudokuSolved>=3) unlockAchievement('sdk3','Sudoku bruto','Resolveu 3 sudokus.');
+  if(state.stats.reactionWins>=5) unlockAchievement('react5','Reflexo ninja','Venceu 5 testes de reflexo.');
+}
+
+function saveSettings(){
+  state.profile.name = setName.value.trim() || 'Jogador';
+  state.profile.objective = setObjective.value.trim() || 'evoluir';
+  state.profile.avatar = (setAvatar.value.trim() || state.profile.name[0] || 'A').slice(0,1).toUpperCase();
+  state.profile.baseXp = Math.max(50, Number(setBaseXp.value)||100);
+  state.profile.autoReset = document.getElementById('autoResetSwitch').classList.contains('on');
+  saveState(); renderAll(); closeModal('settingsModal'); showToast('Configurações salvas.');
+}
+
+function hardReset(){
+  if(!confirm('Resetar tudo? Isso apaga seu progresso local.')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state = structuredClone(defaultState);
+  bootstrap(true);
+  closeModal('settingsModal');
+  showToast('Tudo foi resetado.');
+}
+
+function escapeHtml(str=''){ return String(str).replace(/[&<>"]+/g, s=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[s] || s)); }
+
+// ===== Matemática =====
+function rand(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+function nextMathQuestion(){
+  const ops = ['+','-','×'];
+  const op = ops[rand(0,ops.length-1)];
+  let a=rand(1,12), b=rand(1,12), answer=0;
+  if(op==='+') answer = a+b;
+  if(op==='-'){ if(b>a)[a,b]=[b,a]; answer = a-b; }
+  if(op==='×') answer = a*b;
+  const choices = new Set([answer]);
+  while(choices.size<4){ choices.add(answer + rand(-10,10) || answer+1); }
+  const arr = [...choices].sort(()=>Math.random()-.5);
+  currentMath = {a,b,op,answer};
+  mathQuestion.textContent = `${a} ${op} ${b} = ?`;
+  mathAnswers.innerHTML = arr.map(n=>`<button class="answer-btn" onclick="answerMath(${n}, this)">${n}</button>`).join('');
+}
+function answerMath(n, btn){
+  const buttons = [...document.querySelectorAll('#mathAnswers .answer-btn')];
+  buttons.forEach(b=>b.disabled=true);
+  if(n===currentMath.answer){
+    btn.classList.add('correct');
+    state.stats.mathRight++; state.stats.mathCombo++;
+    award(12 + Math.min(8, state.stats.mathCombo), 3, 'Acerto em matemática');
+    updateBossAndChallenges('mathRight',1);
+    if(state.stats.mathCombo>=3) updateBossAndChallenges('mathCombo',1);
+    markActiveDay();
+  } else {
+    btn.classList.add('wrong');
+    state.stats.mathWrong++; state.stats.mathCombo = 0;
+    buttons.find(b=>Number(b.textContent)===currentMath.answer)?.classList.add('correct');
+  }
+  saveState(); renderTraining(); renderAll();
+  setTimeout(nextMathQuestion, 700);
+}
+
+// ===== Memória =====
+function initMemoryGame(){
+  const symbols = ['🍎','⚡','🧠','🔥','🎯','💎','🚀','📘'];
+  const cards = [...symbols, ...symbols].sort(()=>Math.random()-.5).map((s,i)=>({id:i,s,revealed:false,matched:false}));
+  memoryState = {cards, open:[], moves:0, pairs:0, lock:false};
+  renderMemoryGame();
+}
+function renderMemoryGame(){
+  memoryGrid.innerHTML = memoryState.cards.map((c,i)=>`<button class="mem-card ${c.revealed||c.matched?'revealed':''} ${c.matched?'matched':''}" onclick="flipMemory(${i})">${c.revealed||c.matched?c.s:'?'}</button>`).join('');
+  memMoves.textContent = memoryState.moves;
+  memPairs.textContent = memoryState.pairs;
+}
+function flipMemory(i){
+  const c = memoryState.cards[i];
+  if(memoryState.lock || c.revealed || c.matched) return;
+  c.revealed = true; memoryState.open.push(i); renderMemoryGame();
+  if(memoryState.open.length===2){
+    memoryState.moves++; const [a,b]=memoryState.open.map(x=>memoryState.cards[x]);
+    if(a.s===b.s){
+      a.matched = b.matched = true; memoryState.open=[]; memoryState.pairs++; renderMemoryGame();
+      if(memoryState.pairs===8){
+        state.stats.gamesWon++; state.stats.memWins++; award(40,12,'Vitória no jogo da memória'); updateBossAndChallenges('memoryWin',1);
+        if(state.stats.memBest===null || memoryState.moves < state.stats.memBest) state.stats.memBest = memoryState.moves;
+        saveState(); renderAll(); renderTraining(); showToast('Memória vencida!');
+      }
+    } else {
+      memoryState.lock = true;
+      setTimeout(()=>{ a.revealed=false; b.revealed=false; memoryState.open=[]; memoryState.lock=false; renderMemoryGame(); },700);
+    }
+    renderMemoryGame();
+  }
+}
+
+// ===== Sudoku =====
+function initSudoku(){
+  const solution = [ [1,2,3,4],[3,4,1,2],[2,1,4,3],[4,3,2,1] ];
+  const puzzle = solution.map(row=>row.map(v=>Math.random()<0.45 ? 0 : v));
+  sudokuState = {solution, puzzle, mistakes:0};
+  renderSudoku();
+}
+function renderSudoku(){
+  sudokuGrid.innerHTML = sudokuState.puzzle.flatMap((row,r)=> row.map((v,c)=> {
+    const fixed = v!==0;
+    return `<input class="sudoku-cell ${fixed?'fixed':''}" ${fixed?'readonly':''} value="${fixed?v:''}" inputmode="numeric" maxlength="1" oninput="updateSudokuCell(${r},${c},this.value)" />`;
+  })).join('');
+  sudokuMistakes.textContent = state.stats.sudokuMistakes;
+}
+function updateSudokuCell(r,c,val){
+  val = val.replace(/[^1-4]/g,'').slice(0,1);
+  sudokuState.puzzle[r][c] = val?Number(val):0;
+}
+function checkSudoku(){
+  let wrong = 0, complete = true;
+  sudokuState.puzzle.forEach((row,r)=>row.forEach((v,c)=>{ if(v===0) complete=false; if(v!==0 && v!==sudokuState.solution[r][c]) wrong++; }));
+  if(wrong>0){ state.stats.sudokuMistakes += wrong; saveState(); renderTraining(); showToast(`Há ${wrong} erro(s).`); return; }
+  if(!complete){ showToast('Ainda faltam células.'); return; }
+  state.stats.sudokuSolved++; state.stats.gamesWon++; award(55,18,'Sudoku resolvido'); saveState(); renderAll(); renderTraining(); showToast('Sudoku completo!');
+}
+
+// ===== Foco =====
+function updateFocusUI(){
+  const mm = String(Math.floor(focusState.seconds/60)).padStart(2,'0');
+  const ss = String(focusState.seconds%60).padStart(2,'0');
+  focusTime.textContent = `${mm}:${ss}`;
+  const progress = 1 - (focusState.seconds/focusState.total);
+  focusCircle.style.background = `conic-gradient(var(--good) ${progress*360}deg, rgba(255,255,255,.08) 0deg)`;
+  focusBtn.textContent = focusState.running ? 'Pausar foco' : 'Iniciar foco';
+}
+function adjustFocus(delta){
+  if(focusState.running) return;
+  focusState.seconds = Math.max(60, Math.min(3600, focusState.seconds + delta));
+  focusState.total = focusState.seconds; updateFocusUI();
+}
+function toggleFocus(){
+  if(focusState.running){ clearInterval(focusState.timer); focusState.running=false; updateFocusUI(); return; }
+  focusState.running = true; updateFocusUI();
+  focusState.timer = setInterval(()=>{
+    focusState.seconds--; updateFocusUI();
+    if(focusState.seconds<=0){ clearInterval(focusState.timer); focusState.running=false; focusState.seconds=focusState.total; updateFocusUI(); state.stats.gamesWon++; award(30,10,'Sessão de foco concluída'); updateBossAndChallenges('focus',1); saveState(); renderAll(); showToast('Sessão de foco concluída.'); }
+  },1000);
+}
+
+// ===== Reflexo =====
+function startReactionGame(){
+  clearTimeout(reactionState.timeout);
+  reactionState.status='waiting';
+  reactionArea.style.background='linear-gradient(180deg,#2b180f,#472612)';
+  reactionArea.textContent='Espere o verde...';
+  const delay = rand(1300, 4000);
+  reactionState.timeout = setTimeout(()=>{
+    reactionState.status='ready'; reactionState.startAt=performance.now();
+    reactionArea.style.background='linear-gradient(180deg,#073826,#0b6a47)'; reactionArea.textContent='TOQUE AGORA!';
+  }, delay);
+}
+function handleReactionClick(){
+  if(reactionState.status==='idle') return;
+  if(reactionState.status==='waiting'){
+    clearTimeout(reactionState.timeout); reactionState.status='idle';
+    reactionArea.style.background='linear-gradient(180deg,#4b111c,#6e1630)'; reactionArea.textContent='Queimou largada! Tente de novo.'; return;
+  }
+  if(reactionState.status==='ready'){
+    const ms = Math.round(performance.now()-reactionState.startAt);
+    reactionState.last = ms;
+    reactionState.status='idle';
+    reactionArea.style.background='linear-gradient(180deg,#0b1530,#132247)'; reactionArea.textContent=`Tempo: ${ms}ms`;
+    if(!state.stats.reactionBest || ms < state.stats.reactionBest) state.stats.reactionBest = ms;
+    state.stats.reactionWins++; award(ms<350?18:10, ms<350?6:3, 'Teste de reflexo'); saveState(); renderTraining(); renderAll();
+  }
+}
+
+function updateTaskSegButtons(){
+  document.querySelectorAll('#taskSeg button').forEach(b=>b.classList.toggle('active', b.dataset.tasktab===currentTaskTab));
+  document.querySelectorAll('#taskFilterTabs .tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.filter===currentTaskFilter));
+}
+
+document.querySelectorAll('#taskSeg button').forEach(b=>b.onclick=()=>{ currentTaskTab=b.dataset.tasktab; updateTaskSegButtons(); renderTasks(); });
+document.querySelectorAll('#taskFilterTabs .tab-btn').forEach(b=>b.onclick=()=>{ currentTaskFilter=b.dataset.filter; updateTaskSegButtons(); renderTasks(); });
+
+document.querySelectorAll('#trainingTabs .tab-btn').forEach(b=>b.onclick=()=>{
+  currentTraining = b.dataset.train;
+  document.querySelectorAll('#trainingTabs .tab-btn').forEach(x=>x.classList.toggle('active', x===b));
+  ['math','memory','sudoku','focus','reaction'].forEach(name=>document.getElementById('train_'+name).classList.toggle('hidden', name!==currentTraining));
+});
+
+document.querySelectorAll('#journalTabs .tab-btn').forEach(b=>b.onclick=()=>{
+  currentJournal = b.dataset.journal;
+  document.querySelectorAll('#journalTabs .tab-btn').forEach(x=>x.classList.toggle('active', x===b));
+  ['notes','shop','achievements'].forEach(name=>document.getElementById('journal_'+name).classList.toggle('hidden', name!==currentJournal));
+});
+
+function renderAll(){
+  renderProfile(); renderHome(); renderTasks(); renderAnalytics(); renderJournal(); renderTraining(); saveState();
+}
+
+function bootstrap(reset=false){
+  if(!state.dailyBoss || reset) generateDailyBoss();
+  ensureDailyReset();
+  if(!state.challenges.length || reset) generateDailyChallenges(true);
+  nextMathQuestion(); initMemoryGame(); initSudoku(); updateFocusUI(); renderAll();
+}
+
+window.onclick = (e)=>{ document.querySelectorAll('.modal.open').forEach(m=>{ if(e.target===m) m.classList.remove('open'); }); };
+bootstrap();
+</script>
+</body>
+</html>
